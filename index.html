@@ -22,7 +22,7 @@
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261207-1030";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261207-1105";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -56,12 +56,16 @@ const CONFIG = {
   SLIDE_SECONDS: 15,            // durée d'affichage de chaque écran
   DUJOUR_SECONDS: 25,           // durée de l'écran « Du jour » (photo / événement)
   RDV_DAYS_AHEAD: 45,
-  // 🎄 Mode Noël : guirlande sous l'en-tête + bandeau de fêtes à la place du défilé des résultats.
-  //    Après les vacances, mettre NOEL: false (tout revient comme avant).
+  // 🎄 Mode Noël : guirlande sous l'en-tête. Après les vacances, mettre NOEL: false.
   ACCUEIL_STYLE: "B",           // titre de l'accueil : A = lettres qui roulent, B = tableau d'aéroport, C = tracé au feutre, D = révélation par bandes
   NOEL: true,
-  NOEL_MESSAGES: ["Joyeux Noël à toutes et à tous !", "Le FC PARFIN vous souhaite de très belles fêtes de fin d'année",
-                  "Merci aux joueurs, aux parents, aux bénévoles et aux partenaires", "Bonne année 2027 ! Allez Parfin !"],
+  // Bandeau qui défile : s'il y a des messages ici, ils remplacent le défilé des résultats.
+  //    Pour remettre les résultats : BANDEAU_MESSAGES: []
+  BANDEAU_TITRE: "Fair-play",
+  BANDEAU_MESSAGES: ["⚽ Le respect n'a pas de maillot, le fair-play n'a pas de couleur. 💛🖤 Au FC Parfin, le beau jeu commence par le respect !"],
+  // Compte à rebours de l'en-tête vers le Nouvel An 2027 (prioritaire sur l'onglet CompteRebours).
+  //    Il affiche « Bonne année » jusqu'au 7 janvier, puis l'en-tête revient tout seul au compte à rebours normal.
+  NOUVEL_AN: true,
   RDV_PARFIN_MAX: 5,            // RDV de Parfin : seulement les 5 prochains (une seule page)
   DUJOUR_STYLE: "D",            // fond de la page du jour : D = rayures + halo doré (style du site), A = halos ambrés, B = filigrane terrain, C = rayures dorées
   ACTU_DAYS_BACK: 30,           // « L'actu de Parfin » : faits marquants des N derniers jours
@@ -113,6 +117,7 @@ const CONFIG = {
   .cd:empty{display:none}
   .cd .j{font-family:'Bebas Neue';font-size:96px;line-height:.9;color:var(--y);letter-spacing:1px}
   .cd .j.today{animation:pulse 1.6s ease-in-out infinite;font-size:52px;line-height:1}
+  .cd .j.ny{letter-spacing:3px}
   .cd .info{font-size:21px;line-height:1.3;color:var(--mute)}
   .cd .info b{display:block;color:var(--w);font-size:25px;font-weight:600}
   .cd .info b .hl{color:var(--y)}
@@ -779,11 +784,11 @@ const CONFIG = {
   #garland .b5{background:#FFF6DA;box-shadow:0 0 10px 3px rgba(255,246,218,.85),0 0 26px rgba(255,240,200,.5)}
   @keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.6)}}
   #stage.fs #garland{opacity:0;transition:opacity .6s}
-  #stage.noel #rticker{background:linear-gradient(90deg,#7A0E14,#B3121C 50%,#7A0E14);border-top:2px solid #FFD21A;border-bottom:2px solid #FFD21A}
-  #stage.noel #rticker .lab{background:#0E5A2A;color:#FFF;border-right:4px solid #FFD21A;font-size:30px}
-  .xm{display:flex;align-items:center;gap:26px;padding:0 30px;white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:600;font-size:29px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35)}
-  .xm .ic{font-size:30px}
-  .xm .sf{color:#FFE9A8;font-size:26px}
+  #stage.msgband #rticker{background:linear-gradient(180deg,#1E1F22,#141416);border-top:2px solid var(--y)}
+  #stage.msgband #rticker .lab{background:var(--y);color:#141416;letter-spacing:2px}
+  .xm{display:flex;align-items:center;gap:44px;padding:0 0 0 44px;white-space:nowrap;font-family:'Outfit',sans-serif;font-weight:500;font-size:29px;color:#F2F0EA;letter-spacing:.3px}
+  .xm b{color:var(--y);font-weight:700}
+  .xm .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--y);opacity:.85}
   footer{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;background:#ffffff;background-image:linear-gradient(#fff,#fff);color-scheme:only light;forced-color-adjust:none;border-top:2px solid var(--line)}
   footer .lab{flex:none;position:relative;z-index:2;width:260px;background:var(--y);color:var(--ink);font-family:'Bebas Neue';font-weight:400;letter-spacing:1px;font-size:34px;line-height:1.05;
     display:flex;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;padding:0 18px}
@@ -1454,13 +1459,14 @@ function buildGarland(){
 function renderTicker(){
   buildGarland();
   const list = recentResults(), tr = $("rtrack");
-  if (CONFIG.NOEL){   // bandeau de fêtes à la place des résultats
+  const msgs = (CONFIG.BANDEAU_MESSAGES || []).filter(Boolean);
+  $("stage").classList.toggle("msgband", msgs.length > 0);
+  if (msgs.length){   // bandeau de message (fair-play…) à la place des résultats
     $("stage").classList.add("has-ticker");
-    document.querySelector("#rticker .lab").textContent = "🎄 Joyeuses fêtes";
-    const ic = ["🎄","🎅","⭐","🎁","❄️","✨"];
-    let one = (CONFIG.NOEL_MESSAGES || []).map((m, i) => `<div class="xm"><span class="ic">${ic[i % ic.length]}</span><span>${esc(m)}</span><span class="sf">❄ ❄ ❄</span></div>`).join("");
-    if (!one) one = `<div class="xm"><span class="ic">🎄</span><span>Joyeux Noël !</span></div>`;
-    tr.innerHTML = one + one; tr.style.animationDuration = Math.max(40, (CONFIG.NOEL_MESSAGES||[1]).length * 14) + "s";
+    document.querySelector("#rticker .lab").textContent = CONFIG.BANDEAU_TITRE || "Message";
+    const one = msgs.map(m => `<div class="xm"><span>${esc(m).replace(/FC Parfin/gi, x => `<b>${x}</b>`)}</span><i class="dot"></i></div>`).join("");
+    const block = one + one + one;
+    tr.innerHTML = block + block; tr.style.animationDuration = Math.max(45, msgs.join("").length * 0.55) + "s";
     return;
   }
   document.querySelector("#rticker .lab").textContent = "Résultats";
@@ -1577,6 +1583,18 @@ function renderCountdown(){
     .filter(m => m._k.getTime() + CONFIG.COUNTDOWN_LIVE_MINUTES * 60000 > now.getTime())   // on garde le match pendant qu'il se joue
     .sort((a,b) => a._k - b._k)[0];
   window.__nextMatch = next || null;
+  if (CONFIG.NOUVEL_AN){   // compte à rebours vers le 1er janvier 2027
+    const ny = new Date(now.getFullYear() + (now.getMonth() === 0 ? 0 : 1), 0, 1, 0, 0, 0, 0), year = ny.getFullYear();
+    const msNY = ny - now;
+    if (now.getMonth() === 0 && now.getDate() <= 7){   // du 1er au 7 janvier
+      box.innerHTML = `<div class="j ny">${year}</div><div class="info"><b>Bonne année !</b>Le FC Parfin vous présente ses meilleurs vœux</div>`; return;
+    }
+    if (now.getMonth() === 11 && msNY > 0){
+      const dNY = Math.round((new Date(year, 0, 1) - t0) / 86400000);
+      const bigNY = msNY <= 3600000 ? `M-${Math.max(1, Math.ceil(msNY / 60000))}` : msNY <= 86400000 ? `H-${Math.ceil(msNY / 3600000)}` : `J-${dNY}`;
+      box.innerHTML = `<div class="j">${bigNY}</div><div class="info"><b>Nouvel An ${year}</b>${esc(DAYS[new Date(year, 0, 1).getDay()].replace(/^./, c => c.toUpperCase()))} 1<sup>er</sup> janvier · minuit</div>`; return;
+    }
+  }
   if (!next){ box.innerHTML = ""; return; }
   const ms = next._k - now, days = Math.round((next._d - t0) / 86400000);
   let big;
