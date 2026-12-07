@@ -22,7 +22,7 @@
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261207-1115";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261207-1120";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -689,8 +689,7 @@ const CONFIG = {
   .nx .hbg{position:absolute;inset:0;background:#1B1D21 center/cover no-repeat}
   .nx .hbg.nopic{background:radial-gradient(ellipse at 70% 30%,#3A3E45 0%,#1B1D21 70%);display:flex;align-items:center;justify-content:flex-end;padding-right:6%}
   .nx .hbg.nopic img{height:78%;opacity:.9}
-  .nx .hbg.blur{inset:-40px;filter:blur(28px) brightness(.55);transform:scale(1.1)}
-  .nx .hpic{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center;filter:drop-shadow(-30px 0 40px rgba(0,0,0,.45))}
+  .nx .hpic{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:50% 50%}   /* toute la largeur, recadrée au milieu en hauteur */
   .slide.on .nx .hpic{animation:zoomout 6s .55s ease-out both}
   .nx .hshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.55) 62%,rgba(0,0,0,.88) 100%)}
   .nx .hin{position:absolute;left:44px;right:44px;bottom:38px;color:#fff}
@@ -1248,7 +1247,7 @@ function slidesActu(){
   const ago = d => { const n = Math.round((t0 - d) / 86400000);
     return n === 0 ? "Aujourd'hui" : n === 1 ? "Hier" : n < 7 ? `Il y a ${n} jours` : fmtDayShort(d); };
   const leadImg = driveImg(lead.image);
-  const heroBg = leadImg ? `<div class="hbg blur" style="background-image:url('${esc(leadImg)}')"></div><img class="hpic" src="${esc(leadImg)}" alt="">`
+  const heroBg = leadImg ? `<img class="hpic" src="${esc(leadImg)}" alt="">`
     : `<div class="hbg nopic">${CONFIG.CLUB_LOGO_URL ? `<img src="${CONFIG.CLUB_LOGO_NEW_URL || CONFIG.CLUB_LOGO_URL}" alt="">` : ""}</div>`;
   return [head("L'actu de Parfin", "Les faits marquants des dernières semaines", 0, 1) + `<div class="nx">
     <article class="hero">${heroBg}<div class="hshade"></div>
