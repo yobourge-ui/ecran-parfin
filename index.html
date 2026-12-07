@@ -22,7 +22,7 @@
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261207-0850";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261207-1030";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -1228,7 +1228,9 @@ function photoSlide(used){
 }
 function slidesActu(){
   const t0 = today0(), tStart = new Date(t0); tStart.setDate(tStart.getDate() - CONFIG.ACTU_DAYS_BACK);
-  const list = (DATA.actu||[]).map(a => ({...a, _d: parseDate(a.date), _f: parseDate(a.jusquau || a.fin)}))
+  // source : l'onglet DuJour (les infos du jour passées deviennent l'actu des dernières semaines)
+  const T = v => String(v ?? "").normalize("NFKC");
+  const list = (DATA.dujour||[]).map(a => ({...a, titre: T(a.titre), texte: T(a.texte), _d: parseDate(a.date), _f: parseDate(a.jusquau || a.fin)}))
     .filter(a => a._d && a.titre)
     .filter(a => isDemo || (a._d <= t0 && (a._f ? a._f >= t0 : a._d >= tStart)))
     .sort((a,b) => b._d - a._d).slice(0, 4);           // 4 infos maximum : 1 à la une + 3 cartes
