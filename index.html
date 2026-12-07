@@ -17,12 +17,12 @@
   @font-face{font-family:"GagalinLocal";src:url("Gagalin-Regular.otf") format("opentype"),url("Gagalin-Regular.ttf") format("truetype"),url("gagalin.otf") format("opentype");font-display:swap}
 </style>
 <link href="https://db.onlinewebfonts.com/c/061159ef9c2398b970d2cd5f5580f7cd?family=Gagalin" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lilita+One&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Fredoka:wght@400;500;600;700&family=Luckiest+Guy&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Lilita+One&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Fredoka:wght@400;500;600;700&family=Luckiest+Guy&family=Outfit:wght@400;500;600;700&family=Unbounded:wght@700;800&family=Anton&family=Syne:wght@800&display=swap" rel="stylesheet">
 <script>
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261126-1105";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261207-0850";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -56,6 +56,12 @@ const CONFIG = {
   SLIDE_SECONDS: 15,            // durée d'affichage de chaque écran
   DUJOUR_SECONDS: 25,           // durée de l'écran « Du jour » (photo / événement)
   RDV_DAYS_AHEAD: 45,
+  // 🎄 Mode Noël : guirlande sous l'en-tête + bandeau de fêtes à la place du défilé des résultats.
+  //    Après les vacances, mettre NOEL: false (tout revient comme avant).
+  ACCUEIL_STYLE: "B",           // titre de l'accueil : A = lettres qui roulent, B = tableau d'aéroport, C = tracé au feutre, D = révélation par bandes
+  NOEL: true,
+  NOEL_MESSAGES: ["Joyeux Noël à toutes et à tous !", "Le FC PARFIN vous souhaite de très belles fêtes de fin d'année",
+                  "Merci aux joueurs, aux parents, aux bénévoles et aux partenaires", "Bonne année 2027 ! Allez Parfin !"],
   RDV_PARFIN_MAX: 5,            // RDV de Parfin : seulement les 5 prochains (une seule page)
   DUJOUR_STYLE: "D",            // fond de la page du jour : D = rayures + halo doré (style du site), A = halos ambrés, B = filigrane terrain, C = rayures dorées
   ACTU_DAYS_BACK: 30,           // « L'actu de Parfin » : faits marquants des N derniers jours
@@ -263,7 +269,6 @@ const CONFIG = {
   .slide.on .res:nth-of-type(n+6) .score{animation-delay:2.15s}
   .slide.on .tag{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:2.3s}
   .slide.on .welcome-slide h2{animation:slidein 1s .4s cubic-bezier(.16,.9,.3,1) both}
-  .slide.on .welcome-slide .kick{animation:fadein .8s .2s ease both}
   .slide.on .welcome-slide .bar{animation:grow .8s 1.1s cubic-bezier(.16,.9,.3,1) both;transform-origin:left}
   .slide.on .ann h3,.slide.on .dj-event h3{animation:slidein 1s .4s cubic-bezier(.16,.9,.3,1) both}
   .slide.on .ann p,.slide.on .dj-event p{animation:fadein .9s .9s ease both}
@@ -302,6 +307,68 @@ const CONFIG = {
   .welcome-slide h2.gaga{font-family:"GagalinLocal","Gagalin","Lilita One","Bebas Neue",sans-serif;font-size:150px;line-height:1;letter-spacing:2px;white-space:nowrap;margin:18px 0 22px}
   .t-yellow .welcome-slide .sub{color:#141416}
   .t-yellow .welcome-slide .bar{background:#141416}
+
+  /* ===== Accueil : titre animé lettre par lettre ===== */
+  .welcome-slide .wtitle{font-family:'Unbounded','Outfit',sans-serif;font-weight:800;font-size:122px;line-height:1.08;letter-spacing:-2px;
+    color:#141416;white-space:nowrap;margin:16px 0 18px;position:relative;display:inline-block;perspective:900px}
+  .welcome-slide .kick.wk{letter-spacing:5px}
+  .welcome-slide .L{display:inline-block;overflow:hidden;vertical-align:bottom;padding:.2em 1px 0;margin-top:-.2em}
+  .welcome-slide .L>span{display:inline-block;transform-origin:50% 100%}
+  .welcome-slide .sp{display:inline-block;width:.32em}
+  .welcome-slide .wk .sp{width:.45em}
+  .slide.on .welcome-slide .L.k>span{animation:typein .5s var(--d) cubic-bezier(.2,.8,.3,1) both}
+  .slide.on .welcome-slide .L.t>span{animation:rollin .9s var(--d) cubic-bezier(.18,1.3,.4,1) both,
+      wave .7s calc(4.2s + var(--i) * .07s) ease-in-out 1, wave .7s calc(10.2s + var(--i) * .07s) ease-in-out 1}
+  @keyframes typein{from{opacity:0;transform:translateY(60%);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+  @keyframes rollin{0%{opacity:0;transform:translateY(105%) rotateX(-85deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+  @keyframes wave{0%,100%{transform:none}40%{transform:translateY(-14%) scale(1.06)}70%{transform:translateY(3%)}}
+  .welcome-slide .wtitle::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-30%;width:22%;pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));mix-blend-mode:soft-light;opacity:0;transform:skewX(-18deg)}
+  .slide.on .welcome-slide .wtitle::after{animation:shine 1.4s 2.4s ease-in-out both, shine 1.4s 7.5s ease-in-out both}
+  @keyframes shine{0%{left:-30%;opacity:0}15%{opacity:1}85%{opacity:1}100%{left:115%;opacity:0}}
+  .slide.on .welcome-slide .sub{animation:subin .9s 2.1s cubic-bezier(.16,.9,.3,1) both}
+  @keyframes subin{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+  .slide.on .welcome-slide .bar{animation:grow .8s 2.5s cubic-bezier(.16,.9,.3,1) both}
+  .slide.on .welcome-slide .big img{animation:logopop 1s .1s cubic-bezier(.2,1.4,.4,1) both, logofloat 6s 1.2s ease-in-out infinite}
+  @keyframes logopop{from{opacity:0;transform:scale(.6) rotate(-8deg)}to{opacity:1;transform:none}}
+  @keyframes logofloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* B : tableau d'aéroport */
+  .welcome-slide .wflap{display:flex;gap:8px;margin:18px 0 22px;white-space:nowrap}
+  .welcome-slide .wflap .gap{width:40px}
+  .flap.wf{width:92px;height:140px;font-size:128px;color:#FFD21A}
+  .flap.wf b{height:140px;line-height:146px}
+  .flap.wf>span{border-radius:9px 9px 0 0;background:linear-gradient(180deg,#26282c,#1b1c1f)}
+  .flap.wf .dn,.flap.wf .fb{border-radius:0 0 9px 9px;background:linear-gradient(180deg,#151618,#1f2023)}
+  .flap.wf::after{height:3px;margin-top:-1.5px}
+  .flap.wf::before{border-radius:9px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .slide.on .ws-B .sub{animation:subin .9s 2.6s cubic-bezier(.16,.9,.3,1) both}
+  .slide.on .ws-B .bar{animation:grow .8s 3s cubic-bezier(.16,.9,.3,1) both}
+  /* C : tracé au feutre */
+  .welcome-slide .wdraw{margin:10px 0 14px;width:900px}
+  .wdraw svg{display:block;width:100%;height:auto;overflow:visible}
+  .wdraw text{font-family:'Anton',sans-serif;font-size:200px;letter-spacing:4px;fill:#141416;fill-opacity:0;stroke:#141416;stroke-width:3;stroke-dasharray:900;stroke-dashoffset:900}
+  .slide.on .wdraw text{animation:draw 2.4s .9s ease-in-out forwards,fillin .9s 2.9s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fillin{to{fill-opacity:1}}
+  .wdraw{position:relative}
+  .wdraw::after{content:"";position:absolute;top:0;bottom:0;left:-20%;width:18%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));mix-blend-mode:soft-light;opacity:0;transform:skewX(-18deg)}
+  .slide.on .wdraw::after{animation:shine 1.4s 4s ease-in-out both,shine 1.4s 9s ease-in-out both}
+  .slide.on .ws-C .sub{animation:subin .9s 3.4s cubic-bezier(.16,.9,.3,1) both}
+  .slide.on .ws-C .bar{animation:grow .8s 3.8s cubic-bezier(.16,.9,.3,1) both}
+  /* D : révélation par bandes */
+  .welcome-slide .wrev{font-family:'Syne',sans-serif;font-weight:800;font-size:104px;line-height:1.1;letter-spacing:-3px;color:#141416;margin:16px 0 18px;white-space:nowrap}
+  .wipe{position:relative;display:inline-block}
+  .wipe::after{content:"";position:absolute;inset:-2% -1%;background:#141416;transform:scaleX(0);transform-origin:left}
+  .wd .wipe::after{background:#141416}
+  .slide.on .wipe{animation:wtxt .01s calc(var(--d) + .45s) both}
+  .slide.on .wipe::after{animation:wbar .9s var(--d) cubic-bezier(.7,0,.3,1) both}
+  @keyframes wtxt{from{color:transparent}to{}}
+  @keyframes wbar{0%{transform:scaleX(0);transform-origin:left}49.9%{transform:scaleX(1);transform-origin:left}50%{transform:scaleX(1);transform-origin:right}100%{transform:scaleX(0);transform-origin:right}}
+  .slide.on .ws-D .wrev{animation:breathe 5s 3.5s ease-in-out infinite}
+  @keyframes breathe{0%,100%{letter-spacing:-3px}50%{letter-spacing:0}}
+  .slide.on .ws-D .sub{animation:subin .9s 2.2s cubic-bezier(.16,.9,.3,1) both}
+  .slide.on .ws-D .bar{animation:grow .8s 2.6s cubic-bezier(.16,.9,.3,1) both}
   .t-yellow .mascot{filter:drop-shadow(0 16px 26px rgba(80,50,0,.35))}
   main.bg-green .row{background:rgba(255,255,255,.08);border-left-color:rgba(255,255,255,.22)}
   main.bg-green .row.club{border-left-color:var(--y)}
@@ -697,6 +764,26 @@ const CONFIG = {
   .ri .r.V{background:var(--win)} .ri .r.N{background:var(--draw)} .ri .r.D{background:var(--loss)}
   #stage.has-ticker #rticker{display:flex}
   #stage.has-ticker main{bottom:208px}
+
+  /* ===== 🎄 Mode Noël ===== */
+  #garland{position:absolute;left:0;right:0;top:126px;height:44px;z-index:30;pointer-events:none;display:none}
+  #stage.noel #garland{display:block}
+  #garland svg{position:absolute;left:0;top:0;width:100%;height:44px;overflow:visible}
+  #garland .bulb{position:absolute;width:16px;height:24px;margin-left:-8px;border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+    animation:twinkle 1.6s ease-in-out infinite}
+  #garland .bulb::before{content:"";position:absolute;left:4px;top:-6px;width:8px;height:7px;border-radius:2px;background:#3a3a3a}
+  #garland .b1{background:#FF3B3B;box-shadow:0 0 10px 3px rgba(255,60,60,.85),0 0 26px rgba(255,60,60,.5)}
+  #garland .b2{background:#FFD21A;box-shadow:0 0 10px 3px rgba(255,210,26,.85),0 0 26px rgba(255,200,0,.5)}
+  #garland .b3{background:#2EE06B;box-shadow:0 0 10px 3px rgba(46,224,107,.8),0 0 26px rgba(46,224,107,.45)}
+  #garland .b4{background:#4FB4FF;box-shadow:0 0 10px 3px rgba(79,180,255,.8),0 0 26px rgba(79,180,255,.45)}
+  #garland .b5{background:#FFF6DA;box-shadow:0 0 10px 3px rgba(255,246,218,.85),0 0 26px rgba(255,240,200,.5)}
+  @keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.6)}}
+  #stage.fs #garland{opacity:0;transition:opacity .6s}
+  #stage.noel #rticker{background:linear-gradient(90deg,#7A0E14,#B3121C 50%,#7A0E14);border-top:2px solid #FFD21A;border-bottom:2px solid #FFD21A}
+  #stage.noel #rticker .lab{background:#0E5A2A;color:#FFF;border-right:4px solid #FFD21A;font-size:30px}
+  .xm{display:flex;align-items:center;gap:26px;padding:0 30px;white-space:nowrap;font-family:'Fredoka',sans-serif;font-weight:600;font-size:29px;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+  .xm .ic{font-size:30px}
+  .xm .sf{color:#FFE9A8;font-size:26px}
   footer{position:absolute;left:0;right:0;bottom:0;height:150px;display:flex;background:#ffffff;background-image:linear-gradient(#fff,#fff);color-scheme:only light;forced-color-adjust:none;border-top:2px solid var(--line)}
   footer .lab{flex:none;position:relative;z-index:2;width:260px;background:var(--y);color:var(--ink);font-family:'Bebas Neue';font-weight:400;letter-spacing:1px;font-size:34px;line-height:1.05;
     display:flex;align-items:center;justify-content:center;text-align:center;text-transform:uppercase;padding:0 18px}
@@ -755,6 +842,7 @@ const CONFIG = {
     <div id="navflash"></div>
     <div id="demo">DONNÉES DE DÉMONSTRATION</div>
   </main>
+  <div id="garland"></div>
   <div id="rticker"><div class="lab">Résultats</div><div class="marq"><div class="track" id="rtrack"></div></div></div>
   <footer>
     <div class="lab">Nos<br>partenaires</div>
@@ -1292,14 +1380,40 @@ function slideHorloge(){
 function slidesRDV(){ return rdvSlides(DATA.rdv, "Les RDV de Parfin", "Les prochains rendez-vous du club", "", CONFIG.RDV_PARFIN_MAX); }
 function slidesRDVPartenaires(){ return rdvSlides(DATA.rdvpartenaires, "Les RDV de nos partenaires", "À ne pas manquer", "partners"); }
 
+function splitLetters(txt, cls, start, step){   // une lettre = un <span>, chacune avec son petit décalage
+  return [...String(txt)].map((c, i) => c === " " ? `<span class="sp"> </span>`
+    : `<span class="L ${cls}" style="--d:${(start + i * step).toFixed(2)}s;--i:${i}"><span>${esc(c)}</span></span>`).join("");
+}
 function slideAccueil(){
   const lg = CONFIG.CLUB_LOGO_NEW_URL || CONFIG.CLUB_LOGO_DARK_URL || CONFIG.CLUB_LOGO_URL;
   const logo = lg ? `<img src="${esc(driveImg(lg))}" alt="">` : `<div class="crestbig">FCP</div>`;
-  return `<div class="welcome-slide"><div class="big">${logo}</div><div>
-    <div class="kick">Bienvenue au club-house du</div>
-    <h2 class="gaga">${esc(CONFIG.CLUB_NAME)}</h2>
+  const st = String(CONFIG.ACCUEIL_STYLE || "A").toUpperCase(), name = String(CONFIG.CLUB_NAME);
+  let kick = `<div class="kick wk">${splitLetters("Bienvenue au club-house du", "k", 0.15, 0.03)}</div>`, title, onshow = null;
+  if (st === "B"){            // tableau d'aéroport (palettes qui défilent, comme l'horloge)
+    title = `<h2 class="wflap">${[...name].map(c => c === " " ? `<span class="gap"></span>` : flapHTML("wf", " ")).join("")}</h2>`;
+    onshow = el => {
+      const fl = [...el.querySelectorAll(".flap.wf")], tg = [...name].filter(c => c !== " ");
+      const run = () => fl.forEach((f, i) => { let k = 0; const total = 9 + i;
+        const tick = () => { if (!document.body.contains(f)) return;
+          if (k++ < total){ setFlap(f, "ABCDEFGHIJKLMNOPRSTUVWXYZ"[Math.floor(Math.random()*25)], 55); setTimeout(tick, 115); }
+          else setFlap(f, tg[i], 90); };
+        setTimeout(tick, 500 + i * 70); });
+      run(); setTimeout(() => { if (document.body.contains(el)) { fl.forEach(f => f.dataset.v = "·"); run(); } }, 8500);
+    };
+  } else if (st === "C"){     // tracé : le contour se dessine puis se remplit
+    title = `<h2 class="wdraw"><svg viewBox="0 0 980 210"><text x="4" y="186">${esc(name)}</text></svg></h2>`;
+  } else if (st === "D"){     // révélation par bandes noires
+    kick = `<div class="kick wk wd"><span class="wipe" style="--d:.2s">Bienvenue au club-house du</span></div>`;
+    title = `<h2 class="wrev">${name.split(" ").map((w, i) => `<span class="wipe" style="--d:${(0.9 + i * 0.45).toFixed(2)}s">${esc(w)}</span>`).join(" ")}</h2>`;
+  } else {
+    title = `<h2 class="wtitle">${splitLetters(name, "t", 1.05, 0.09)}</h2>`;
+  }
+  const html = `<div class="welcome-slide ws-${st}"><div class="big">${logo}</div><div>
+    ${kick}
+    ${title}
     <div class="sub">${esc(CONFIG.CLUB_SUBTITLE)}</div><div class="bar"></div></div></div>
     ${(CONFIG.MASCOT_WELCOME_URL || CONFIG.MASCOT_URL) ? `<img class="mascot m-welcome" src="${CONFIG.MASCOT_WELCOME_URL || CONFIG.MASCOT_URL}" alt="">` : ""}`;
+  return {html, onshow};
 }
 function partnerHTML(p, cls){
   const src = driveImg(p.logo);
@@ -1319,8 +1433,35 @@ function recentResults(){
     .filter(r => r._d && r.scoredom !== "" && r.scoreext !== "" && (isDemo || (r._d >= tStart && r._d <= t0)))
     .sort((a,b) => b._d-a._d || catRank(a.categorie)-catRank(b.categorie));
 }
+function buildGarland(){
+  const g = $("garland"); if (!g) return;
+  $("stage").classList.toggle("noel", !!CONFIG.NOEL);
+  if (!CONFIG.NOEL){ g.innerHTML = ""; return; }
+  if (g.dataset.ok) return; g.dataset.ok = 1;
+  const W = 1920, N = 12, seg = W / N; let d = "M0 4";
+  for (let i = 0; i < N; i++){ const x0 = i * seg; d += ` Q${x0 + seg/2} 34 ${x0 + seg} 4`; }
+  let html = `<svg viewBox="0 0 ${W} 44" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1d3b22" stroke-width="3"/></svg>`;
+  const per = 5, cols = ["b1","b2","b3","b4","b5"];
+  for (let i = 0; i < N; i++) for (let k = 1; k <= per; k++){
+    const t = k / (per + 1), x = i * seg + t * seg, y = 4 + 2 * (1 - t) * t * 30;   // point sur la courbe
+    const n = i * per + k;
+    html += `<span class="bulb ${cols[n % 5]}" style="left:${(x / W * 100).toFixed(3)}%;top:${(y + 2).toFixed(1)}px;animation-delay:${((n * 0.37) % 1.6).toFixed(2)}s"></span>`;
+  }
+  g.innerHTML = html;
+}
 function renderTicker(){
+  buildGarland();
   const list = recentResults(), tr = $("rtrack");
+  if (CONFIG.NOEL){   // bandeau de fêtes à la place des résultats
+    $("stage").classList.add("has-ticker");
+    document.querySelector("#rticker .lab").textContent = "🎄 Joyeuses fêtes";
+    const ic = ["🎄","🎅","⭐","🎁","❄️","✨"];
+    let one = (CONFIG.NOEL_MESSAGES || []).map((m, i) => `<div class="xm"><span class="ic">${ic[i % ic.length]}</span><span>${esc(m)}</span><span class="sf">❄ ❄ ❄</span></div>`).join("");
+    if (!one) one = `<div class="xm"><span class="ic">🎄</span><span>Joyeux Noël !</span></div>`;
+    tr.innerHTML = one + one; tr.style.animationDuration = Math.max(40, (CONFIG.NOEL_MESSAGES||[1]).length * 14) + "s";
+    return;
+  }
+  document.querySelector("#rticker .lab").textContent = "Résultats";
   $("stage").classList.toggle("has-ticker", list.length > 0);
   if (!list.length){ tr.innerHTML = ""; return; }
   let one = list.map(r => {
@@ -1380,7 +1521,7 @@ function flash(t){ const f = $("navflash"); f.textContent = t; f.classList.remov
 function build(){
   const theme = (arr, bg) => arr.map(x => typeof x === "string" ? {html:x, bg} : {...x, bg});
   const res = theme(slidesResultats(), "sauge"), ag = theme(slidesMatchs(), "green");
-  slides = [{html:slideAccueil(), nowm:true, cls:"t-yellow", bg:"yellow"}, ...slidesDuJour(), ...theme(slidesActu(), "ivoire"),
+  slides = [{...slideAccueil(), nowm:true, cls:"t-yellow", bg:"yellow"}, ...slidesDuJour(), ...theme(slidesActu(), "ivoire"),
             ...res, ...theme(slidesClassementsMulti(), "cognac"), ...ag,
             ...theme(slidesRDV(), "ivoire"), ...theme(slidesRDVPartenaires(), "ivoire"), ...theme(slidesEDT(), "champagne"), ...slidesAnnonces(), {html:slideContact(), nowm:true, cls:"photo"}, (renderCountdown(), slideHorloge())];
   if (!slides.length) slides = [`<div class="empty">Bienvenue au club house du ${esc(CONFIG.CLUB_NAME)} !<br><br>Aucune information à afficher pour le moment.</div>`];
