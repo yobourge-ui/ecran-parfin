@@ -22,7 +22,7 @@
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261211-1220";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261211-1300";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -59,6 +59,7 @@ const CONFIG = {
   RDV_DAYS_AHEAD: 45,
   // 🎄 Mode Noël : guirlande sous l'en-tête. Après les vacances, mettre NOEL: false.
   ACCUEIL_STYLE: "B",           // titre de l'accueil : A = lettres qui roulent, B = tableau d'aéroport, C = tracé au feutre, D = révélation par bandes
+  MESSAGE_STYLE: "A",           // page Message du club : A = graphite + bande jaune, B = verre dépoli nuit, C = typo géante
   NOEL: true,
   // Bandeau qui défile : s'il y a des messages ici, ils remplacent le défilé des résultats.
   //    Pour remettre les résultats : BANDEAU_MESSAGES: []
@@ -778,6 +779,58 @@ const CONFIG = {
 
   .dj2 .dj-meta.vals{flex-wrap:wrap}
   .dj2 .dj-meta .mv{font-size:31px;white-space:nowrap;background:linear-gradient(90deg,rgba(242,193,78,.22),rgba(242,193,78,.08));border:1px solid rgba(242,193,78,.55);color:#fff;padding:10px 24px;border-radius:40px;font-family:'Fredoka',sans-serif;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+
+  /* Message du club : même motif rayé, couleurs inversées (jaune / noir) */
+  main.bg-jauneR{color-scheme:only light;forced-color-adjust:none;background:
+    repeating-linear-gradient(118deg,rgba(20,20,22,.14) 0 2px,rgba(20,20,22,0) 2px 30px),
+    radial-gradient(ellipse 48% 75% at 80% 50%,rgba(255,225,140,.22) 0%,rgba(255,225,140,.07) 45%,rgba(255,225,140,0) 72%),
+    radial-gradient(ellipse 45% 60% at 0% 100%,rgba(40,22,0,.35) 0%,rgba(40,22,0,0) 70%),
+    linear-gradient(90deg,#8E5E06 0%,#A9780E 55%,#BD8C1C 100%)}
+  main.bg-jauneR .ann2 .dj-badge{background:transparent;color:#141416;padding:0;font-size:46px;font-family:'Fredoka',sans-serif;font-weight:600;font-style:italic}
+  main.bg-jauneR .ann2 h3{color:#141416}
+  main.bg-jauneR .ann2 p{color:#1A140A}
+  main.bg-jauneR .ann2 .djpic.d img{border-color:#141416;box-shadow:0 0 0 7px rgba(20,20,22,.12),0 0 45px rgba(255,255,255,.55),0 26px 60px rgba(60,35,0,.45)}
+  main.bg-jauneR .ann2 .djpic.d .glow{background:repeating-linear-gradient(118deg,rgba(20,20,22,.28) 0 2px,rgba(20,20,22,0) 2px 30px),radial-gradient(closest-side,rgba(255,220,130,.45),rgba(255,220,130,.12) 55%,rgba(255,220,130,0) 100%)}
+  main.bg-jauneR .ann2 .dj-meta .mv{background:#141416;border-color:#141416;color:#F2C14E}
+  main.bg-jauneR .ann2 .dj-meta span{background:rgba(20,20,22,.88);border-color:rgba(20,20,22,.9);color:#fff}
+
+  /* ===== Message du club : 3 styles ===== */
+  main.bg-msgA,main.bg-msgB,main.bg-msgC{color-scheme:only dark;forced-color-adjust:none}
+  main.bg-msgA .ann2,main.bg-msgB .ann2,main.bg-msgC .ann2{position:relative;z-index:2}
+  /* A : graphite + grande bande jaune oblique derrière la photo */
+  main.bg-msgA{background:radial-gradient(ellipse 60% 80% at 10% 0%,rgba(90,110,140,.25),rgba(0,0,0,0) 70%),linear-gradient(135deg,#1B2028 0%,#12161C 60%,#0D1014 100%)}
+  .msA-band{position:absolute;top:-30%;bottom:-30%;right:12%;width:420px;background:linear-gradient(180deg,#FFD33D,#F2B10C);transform:rotate(18deg);box-shadow:0 0 80px rgba(242,180,12,.35);z-index:0}
+  .msA-band.b2{right:3%;width:60px;background:#F2C14E;opacity:.55;box-shadow:none}
+  .ms-A .djpic.d .glow{display:none}
+  .ms-A .djpic.d img{border:6px solid #12161C;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+  .ms-A .dj-badge{background:transparent!important;color:#F2C14E!important;padding:0!important;font-size:30px!important;font-family:'Outfit',sans-serif!important;font-weight:700!important;letter-spacing:6px;text-transform:uppercase;font-style:normal!important;border-left:6px solid #F2C14E;padding-left:16px!important;border-radius:0!important}
+  .ms-A h3{color:#fff}
+  .ms-A p{color:#C9CED6}
+  .ms-A .dj-meta .mv{background:#F2C14E;border-color:#F2C14E;color:#12161C}
+  /* B : nuit profonde, halos colorés flous, texte sur verre dépoli */
+  main.bg-msgB{background:linear-gradient(135deg,#0E0B1E 0%,#1A1030 50%,#0B0F1E 100%)}
+  .msB-blob{position:absolute;width:760px;height:760px;border-radius:50%;left:-140px;top:-200px;background:radial-gradient(circle,rgba(242,177,12,.55),rgba(242,177,12,0) 65%);filter:blur(20px);z-index:0}
+  .msB-blob.b2{left:auto;right:-160px;top:auto;bottom:-300px;background:radial-gradient(circle,rgba(120,80,255,.45),rgba(120,80,255,0) 65%)}
+  .slide.on .msB-blob{animation:blobmove 12s ease-in-out infinite alternate}
+  @keyframes blobmove{to{transform:translate(80px,40px) scale(1.08)}}
+  .ms-B .txt{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:28px;padding:44px 48px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+  .ms-B .dj-badge{background:linear-gradient(90deg,#FFC21A,#FF9A1A)!important;color:#141416!important;font-style:normal!important;font-size:26px!important;padding:8px 22px!important;border-radius:40px;display:inline-block}
+  .ms-B h3{color:#fff}
+  .ms-B p{color:#DCD6EC}
+  .ms-B .djpic.d .glow{background:radial-gradient(closest-side,rgba(242,177,12,.45),rgba(242,177,12,0))}
+  .ms-B .djpic.d img{border:2px solid rgba(255,255,255,.35);border-radius:28px;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+  .ms-B .dj-meta .mv{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#FFD33D}
+  /* C : noir, titre géant en contour, photo avec ombre portée jaune décalée */
+  main.bg-msgC{background:linear-gradient(180deg,#0B0B0C,#141416)}
+  .msC-big{position:absolute;left:-20px;right:-20px;bottom:-60px;font-family:'Bebas Neue';font-size:330px;line-height:.85;white-space:nowrap;overflow:hidden;color:transparent;-webkit-text-stroke:2px rgba(242,193,78,.22);text-transform:uppercase;z-index:0;letter-spacing:4px}
+  .slide.on .msC-big{animation:bigslide 16s linear both}
+  @keyframes bigslide{from{transform:translateX(0)}to{transform:translateX(-18%)}}
+  .ms-C .djpic.d .glow{display:none}
+  .ms-C .djpic.d img{border:0;border-radius:0;box-shadow:22px 22px 0 #F2C14E,0 30px 60px rgba(0,0,0,.6)}
+  .ms-C .dj-badge{background:#F2C14E!important;color:#0B0B0C!important;font-style:normal!important;font-family:'Bebas Neue'!important;font-size:34px!important;letter-spacing:3px;padding:6px 18px 2px!important;border-radius:0;display:inline-block}
+  .ms-C h3{color:#fff;text-transform:uppercase;font-family:'Bebas Neue'!important;font-weight:400!important;font-size:120px!important;letter-spacing:1px;line-height:.95}
+  .ms-C p{color:#D9D6CE}
+  .ms-C .dj-meta .mv{background:transparent;border:2px solid #F2C14E;border-radius:0;color:#F2C14E}
   /* ===== Planning des entraînements ===== */
   .entr{display:grid;grid-template-columns:62px repeat(5,1fr) 250px;column-gap:14px;height:530px;margin-top:4px}
   .eblk.narrow .et{white-space:normal}
@@ -1207,7 +1260,10 @@ function slidesAnnonces(){
     // même présentation que la page du jour : fond noir rayé, photo encadrée lumineuse à droite
     const T = v => String(v ?? "").normalize("NFKC");
     const pic = img ? `<div class="djpic d"><span class="glow"></span><img src="${esc(img)}" alt=""></div>` : "";
-    return {nowm: true, bg: "nuitD", html: `<div class="dj-event dj2 vd ann2 ${img ? "haspic" : ""}">${pic}<div class="txt">
+    const ms = String(CONFIG.MESSAGE_STYLE || "A").toUpperCase();
+    const deco = ms === "A" ? `<div class="msA-band"></div><div class="msA-band b2"></div>`
+      : ms === "C" ? `<div class="msC-big">${esc(T(a.titre || "Message"))}</div>` : `<div class="msB-blob"></div><div class="msB-blob b2"></div>`;
+    return {nowm: true, bg: "msg" + ms, html: deco + `<div class="dj-event dj2 vd ann2 ms-${ms} ${img ? "haspic" : ""}">${pic}<div class="txt">
       <div class="dj-badge">Message du club</div>
       ${a.titre?`<h3>${esc(T(a.titre))}</h3>`:""}${a.texte?`<p>${esc(T(a.texte))}</p>`:""}
       ${(() => { if (!a.quand) return "";
