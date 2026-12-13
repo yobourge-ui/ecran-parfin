@@ -22,7 +22,7 @@
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261211-1450";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261213-2130";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -60,6 +60,7 @@ const CONFIG = {
   // 🎄 Mode Noël : guirlande sous l'en-tête. Après les vacances, mettre NOEL: false.
   ACCUEIL_STYLE: "B",           // titre de l'accueil : A = lettres qui roulent, B = tableau d'aéroport, C = tracé au feutre, D = révélation par bandes
   MESSAGE_STYLE: "A",           // page Message du club : A = graphite + bande jaune, B = verre dépoli nuit, C = typo géante
+  VIDEO_MIN_SECONDS: 15, VIDEO_MAX_SECONDS: 120,   // page Message du club avec vidéo : affichée le temps de la vidéo (entre ces limites)
   NOEL: true,
   // Bandeau qui défile : s'il y a des messages ici, ils remplacent le défilé des résultats.
   //    Pour remettre les résultats : BANDEAU_MESSAGES: []
@@ -849,6 +850,11 @@ const CONFIG = {
   .ms-C h3{color:#fff;text-transform:uppercase;font-family:'Bebas Neue'!important;font-weight:400!important;font-size:120px!important;letter-spacing:1px;line-height:.95}
   .ms-C p{color:#D9D6CE}
   .ms-C .dj-meta .mv{background:transparent;border:2px solid #F2C14E;border-radius:0;color:#F2C14E}
+
+  /* vidéo dans Message du club */
+  .djpic.d.hasvid{width:min(46%,760px);max-width:46%}
+  .djpic.d .vid{position:relative;z-index:1;display:block;width:100%;aspect-ratio:16/9;height:auto;max-height:68%;object-fit:cover;background:#000;border-radius:18px;border:6px solid #12161C;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+  .djpic.d iframe.vid{border:6px solid #12161C}
   /* ===== Planning des entraînements ===== */
   .entr{display:grid;grid-template-columns:62px repeat(5,1fr) 250px;column-gap:14px;height:530px;margin-top:4px}
   .eblk.narrow .et{white-space:normal}
@@ -1277,12 +1283,19 @@ function slidesAnnonces(){
     const img = driveImg(a.image || contactInfo().photoMessage || CONFIG.PHOTO_MESSAGE);
     // même présentation que la page du jour : fond noir rayé, photo encadrée lumineuse à droite
     const T = v => String(v ?? "").normalize("NFKC");
-    const pic = img ? `<div class="djpic d"><span class="glow"></span><img src="${esc(img)}" alt=""></div>` : "";
+    const vs = videoSource(a.video || a.videos), son = /^(o|oui|y|yes|1|x|✓)/i.test(String(a.son || "").trim());
+    const dsec = parseFloat(String(a.duree || a.durée || "").replace(",", ".")) || 0;
+    const media = vs ? (vs.yt
+        ? `<iframe class="vid yt" src="https://www.youtube.com/embed/${vs.yt}?autoplay=1&mute=${son ? 0 : 1}&loop=1&playlist=${vs.yt}&controls=0&modestbranding=1&rel=0&playsinline=1" allow="autoplay; encrypted-media" frameborder="0"></iframe>`
+        : `<video class="vid" src="${esc(vs.src)}" muted playsinline loop preload="auto"${img ? ` poster="${esc(img)}"` : ""}></video>`)
+      : img ? `<img src="${esc(img)}" alt="">` : "";
+    const pic = media ? `<div class="djpic d${vs ? " hasvid" : ""}"><span class="glow"></span>${media}</div>` : "";
+    const onshow = vs ? (el => videoOnShow(el, son, vs.yt ? (dsec || 30) : dsec)) : null;
     const ms = String(CONFIG.MESSAGE_STYLE || "A").toUpperCase();
     const deco = ms === "A" ? `<div class="msA-band"></div><div class="msA-band b2"></div>`
       : ms === "C" ? `<div class="msC-big">${esc(T(a.titre || "Message"))}</div>` : `<div class="msB-blob"></div><div class="msB-blob b2"></div>`;
     const L = T(a.titre).length * 1.6 + T(a.texte).length, sz = L > 300 ? " xlong" : L > 190 ? " long" : "";   // texte long → police réduite
-    return {nowm: true, bg: "msg" + ms, html: deco + `<div class="dj-event dj2 vd ann2 ms-${ms}${sz} ${img ? "haspic" : ""}">${pic}<div class="txt">
+    return {nowm: true, bg: "msg" + ms, onshow, html: deco + `<div class="dj-event dj2 vd ann2 ms-${ms}${sz} ${pic ? "haspic" : ""}">${pic}<div class="txt">
       <div class="dj-badge">Message du club</div>
       ${a.titre?`<h3>${esc(T(a.titre))}</h3>`:""}${a.texte?`<p>${esc(T(a.texte))}</p>`:""}
       ${(() => { if (!a.quand) return "";
@@ -1488,6 +1501,29 @@ function slidesEntrainements(){
     <div class="est">${esc(D.t)}</div><span class="ec sen">${esc(D.s)}</span><div class="esm">le matin</div></div>
     <div class="elegend"><span><i class="ec edf"></i>École de foot</span><span><i class="ec pre"></i>U12 – U13</span><span><i class="ec for"></i>U15 – U17</span><span><i class="ec fem"></i>Féminines</span><span><i class="ec sen"></i>U21 · Seniors · Foot santé</span><span class="eaway">📍 autre stade</span></div></div></div></div>`;
   return [{html: head(ENTR.titre, ENTR.sous, 0, 1) + h, bg: "nuitD", nowm: true}];
+}
+function videoSource(v){   // colonne « Vidéo » : nom de fichier MP4 sur GitHub, lien GitHub, ou lien YouTube
+  v = String(v || "").trim(); if (!v) return null;
+  const yt = v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/|live\/))([\w-]{11})/);
+  if (yt) return {yt: yt[1]};
+  const gh = v.match(/github\.com\/[^\/]+\/[^\/]+\/(?:blob|raw)\/[^\/]+\/(.+)$/);   // lien de la page GitHub → fichier du site
+  if (gh) return {src: decodeURIComponent(gh[1]).replace(/\?.*$/, "")};
+  return {src: v};
+}
+function stopVideoSound(){ if (window.__musicPausedByVideo && window.__music){ window.__music.play().catch(()=>{}); } window.__musicPausedByVideo = false; }
+function videoOnShow(el, wantSound, fixedSec){
+  const v = el.querySelector("video.vid");
+  const retime = sec => { if (paused) return; clearTimeout(timer); timer = setTimeout(next, sec * 1000);
+    const p = $("progress"); p.style.transition = "none"; p.style.width = "0";
+    requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transition = `width ${sec}s linear`; p.style.width = "100%"; })); };
+  if (fixedSec) retime(fixedSec);
+  if (!v) return;
+  if (wantSound && window.__music && !window.__music.paused){ window.__music.pause(); window.__musicPausedByVideo = true; }
+  v.muted = !wantSound; v.currentTime = 0;
+  v.play().catch(() => { v.muted = true; v.play().catch(()=>{}); });
+  const setDur = () => { if (fixedSec || !isFinite(v.duration) || !v.duration) return;
+    const sec = Math.min(CONFIG.VIDEO_MAX_SECONDS, Math.max(CONFIG.VIDEO_MIN_SECONDS, Math.ceil(v.duration) + 1)); retime(sec); };
+  if (v.readyState >= 1) setDur(); else v.addEventListener("loadedmetadata", setDur, {once: true});
 }
 function slidesClassementsMulti(){
   const by = {}, key = c => String(c||"").trim().toLowerCase();
@@ -1748,6 +1784,7 @@ function build(){
 }
 function next(step){
   clearTimeout(timer);
+  stopVideoSound();
   idx += (step === -1 ? -1 : 1);
   if (idx >= slides.length){ idx = 0; build(); }
   if (idx < 0) idx = slides.length - 1;
@@ -1847,7 +1884,7 @@ function startMusic(){
     const list = found.filter(Boolean);
     if (!list.length) return;
     for (let i = list.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [list[i], list[j]] = [list[j], list[i]]; }
-    const player = new Audio(); player.volume = CONFIG.MUSIC_VOLUME;
+    const player = new Audio(); player.volume = CONFIG.MUSIC_VOLUME; window.__music = player;
     let k = 0, fails = 0;
     const play = () => { player.src = list[k % list.length]; player.play().catch(() => armUnlock()); };
     player.onended = () => { k++; fails = 0; play(); };
