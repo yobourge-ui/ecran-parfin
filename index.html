@@ -22,7 +22,7 @@
 /* =====================================================================
    CONFIGURATION — la seule partie à modifier
    ===================================================================== */
-const APP_VERSION = "20261213-2130";   // change à chaque nouvelle version : la TV se met à jour toute seule
+const APP_VERSION = "20261214-0815";   // change à chaque nouvelle version : la TV se met à jour toute seule
 const CONFIG = {
   // Identifiant du Google Sheet : c'est la partie entre /d/ et /edit dans l'adresse.
   // https://docs.google.com/spreadsheets/d/  >>> CET_IDENTIFIANT <<<  /edit
@@ -852,8 +852,10 @@ const CONFIG = {
   .ms-C .dj-meta .mv{background:transparent;border:2px solid #F2C14E;border-radius:0;color:#F2C14E}
 
   /* vidéo dans Message du club */
-  .djpic.d.hasvid{width:min(46%,760px);max-width:46%}
-  .djpic.d .vid{position:relative;z-index:1;display:block;width:100%;aspect-ratio:16/9;height:auto;max-height:68%;object-fit:cover;background:#000;border-radius:18px;border:6px solid #12161C;box-shadow:0 30px 60px rgba(0,0,0,.55)}
+  .djpic.d.hasvid{max-width:46%;justify-content:center}
+  .djpic.d.hasvid:has(iframe){width:min(46%,760px)}
+  .djpic.d video.vid{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:620px;object-fit:contain;background:#000;border-radius:18px;border:6px solid #12161C;box-shadow:0 30px 60px rgba(0,0,0,.55)}   /* garde le format : vertical (téléphone) ou horizontal */
+  .djpic.d iframe.vid{position:relative;z-index:1;display:block;width:100%;aspect-ratio:16/9;height:auto;background:#000;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.55)}
   .djpic.d iframe.vid{border:6px solid #12161C}
   /* ===== Planning des entraînements ===== */
   .entr{display:grid;grid-template-columns:62px repeat(5,1fr) 250px;column-gap:14px;height:530px;margin-top:4px}
